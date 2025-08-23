@@ -14,6 +14,9 @@ export const textVariants = tv({
       'label-medium': 'text-base leading-[150%] font-semibold',
       'label-small': 'text-xs leading-[150%] font-semibold',
     },
+    color: {
+      red: 'text-accent-red',
+    },
   },
   defaultVariants: {
     variant: 'paragraph-medium',
@@ -26,11 +29,18 @@ interface TextProps extends VariantProps<typeof textVariants> {
   children?: React.ReactNode
 }
 
-export default function Text({ as = 'span', variant, className, children, ...props }: TextProps) {
+export default function Text({
+  as = 'span',
+  variant,
+  color,
+  className,
+  children,
+  ...props
+}: TextProps) {
   return React.createElement(
     as,
     {
-      className: textVariants({ variant, className }),
+      className: textVariants({ variant, color, className }),
       ...props,
     },
     children,

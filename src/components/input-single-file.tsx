@@ -22,31 +22,59 @@ export const inputSingleFileVariants = tv({
 
 interface InputSingleFileProps
   extends VariantProps<typeof inputSingleFileVariants>,
-    Omit<React.ComponentProps<'input'>, 'size'> {}
+    Omit<React.ComponentProps<'input'>, 'size'> {
+  error?: React.ReactNode
+}
 
 export default function InputSingleFile(props: InputSingleFileProps) {
-  const { size, ...inputProps } = props
+  const { size, error, ...inputProps } = props
 
   return (
-    <div className="w-full relative group cursor-pointer">
-      <input
-        type="file"
-        name="file"
-        className={`
-          absolute top-0 right-0 w-full h-full
-          opacity-0 cursor-pointer
-        `}
-        {...inputProps}
-      />
+    <div className="flex flex-col gap-3">
+      <div className="w-full relative group cursor-pointer">
+        <input
+          type="file"
+          name="file"
+          className={`
+            absolute top-0 right-0 w-full h-full
+            opacity-0 cursor-pointer
+          `}
+          {...inputProps}
+        />
 
-      <div className={inputSingleFileVariants({ size })}>
-        <Icon svg={Icons.UploadFile} className="w-10 h-10 fill-placeholder" />
+        <div className={inputSingleFileVariants({ size })}>
+          <Icon svg={Icons.UploadFile} className="w-10 h-10 fill-placeholder" />
 
-        <Text variant="label-medium" className="text-placeholder">
-          Arraste o arquivo aqui
-          <br />
-          ou clique para selecionar
+          <Text variant="label-medium" className="text-placeholder">
+            Arraste o arquivo aqui
+            <br />
+            ou clique para selecionar
+          </Text>
+        </div>
+      </div>
+
+      {error && (
+        <Text color="red" variant="label-small">
+          Erro na imagem
         </Text>
+      )}
+
+      <div
+        className={`
+          flex items-center gap-2 p-2
+          border border-solid border-border-primary rounded-md
+        `}
+      >
+        <Icon svg={Icons.Image} className="w-10 h-10 fill-placeholder" />
+
+        <div className="flex flex-col">
+          <Text variant="label-medium">nome_arquivo.png</Text>
+          <button type="button" className={`p-0 m-0 cursor-pointer w-min truncate`}>
+            <Text variant="label-small" color="red" className="hover:underline">
+              Remover imagem
+            </Text>
+          </button>
+        </div>
       </div>
     </div>
   )

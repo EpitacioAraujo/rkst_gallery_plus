@@ -2,6 +2,7 @@ import { tv, type VariantProps } from 'tailwind-variants'
 import Icon from './icon'
 import Text from './text'
 import { Icons } from './icons'
+import { useCallback, useState } from 'react'
 
 export const inputSingleFileVariants = tv({
   base: `
@@ -23,11 +24,55 @@ export const inputSingleFileVariants = tv({
 interface InputSingleFileComponentProps
   extends VariantProps<typeof inputSingleFileVariants>,
     Omit<React.ComponentProps<'input'>, 'size'> {
+  allowedExtensions: string[]
+  maxFileSizeInMB: number
   error?: React.ReactNode
 }
 
 const InputSingleFileComponent = (props: InputSingleFileComponentProps) => {
-  const { size, error, ...inputProps } = props
+  const {
+    size,
+    error: propError,
+    allowedExtensions,
+    maxFileSizeInMB,
+    onChange,
+    ...inputProps
+  } = props
+
+  const [error, setError] = useState(propError)
+
+  const handleInputFile = useCallback(
+    (ev: React.ChangeEvent<HTMLInputElement>) => {
+      if (!onChange) return
+
+      const file = ev.target.files?.[0]
+
+      if (!file) {
+        setError('Nenhum arquivo encontrado')
+        return
+      }
+
+      const fileExtension = file.name.split('.').pop()?.toLowerCase()
+
+      if (!fileExtension) {
+        setError('Arquivo não possui extensão')
+        return
+      }
+
+      if (!allowedExtensions.includes(fileExtension)) {
+        setError(`Tipo de arquivo não permitido (${allowedExtensions.join(', ')})`)
+        return
+      }
+
+      if (file.size > maxFileSizeInMB * 1024 * 1024) {
+        setError(`Tamanho do arquivo excede o limite de ${maxFileSizeInMB}MB`)
+        return
+      }
+
+      onChange(ev)
+    },
+    [allowedExtensions, maxFileSizeInMB, onChange],
+  )
 
   return (
     <div className="flex flex-col gap-3">
@@ -40,6 +85,7 @@ const InputSingleFileComponent = (props: InputSingleFileComponentProps) => {
             opacity-0 cursor-pointer
           `}
           {...inputProps}
+          onChange={handleInputFile}
         />
 
         <div className={inputSingleFileVariants({ size })}>
@@ -55,7 +101,7 @@ const InputSingleFileComponent = (props: InputSingleFileComponentProps) => {
 
       {error && (
         <Text color="red" variant="label-small">
-          Erro na imagem
+          {error}
         </Text>
       )}
     </div>
@@ -64,35 +110,40 @@ const InputSingleFileComponent = (props: InputSingleFileComponentProps) => {
 
 interface ShowFileComponentProps {
   file: File
+  previewWith?: React.ReactNode
   handleRemoveFile: () => void
 }
 
 const ShowFileComponent = (props: ShowFileComponentProps) => {
-  const { file, handleRemoveFile } = props
+  const { file, handleRemoveFile, previewWith } = props
 
   return (
-    <div
-      className={`
+    <>
+      {previewWith}
+
+      <div
+        className={`
           flex items-center gap-2 p-2
           border border-solid border-border-primary rounded-md
         `}
-    >
-      <Icon svg={Icons.Image} className="w-10 h-10 fill-placeholder" />
+      >
+        <Icon svg={Icons.Image} className="w-10 h-10 fill-placeholder" />
 
-      <div className="flex flex-col">
-        <Text variant="label-medium">{file.name}</Text>
+        <div className="flex flex-col">
+          <Text variant="label-medium">{file.name}</Text>
 
-        <button
-          type="button"
-          onClick={handleRemoveFile}
-          className={`p-0 m-0 cursor-pointer w-min truncate`}
-        >
-          <Text variant="label-small" color="red" className="hover:underline">
-            Remover imagem
-          </Text>
-        </button>
+          <button
+            type="button"
+            onClick={handleRemoveFile}
+            className={`p-0 m-0 cursor-pointer w-min truncate`}
+          >
+            <Text variant="label-small" color="red" className="hover:underline">
+              Remover imagem
+            </Text>
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   )
 }
 
@@ -103,11 +154,16 @@ interface InputSingleFileProps
 }
 
 export default function InputSingleFile(props: InputSingleFileProps) {
-  const { file, handleRemoveFile, ...inputProps } = props
+  const { file, handleRemoveFile, previewWith, ...inputProps } = props
 
-  console.log(file)
-
-  if (file) return <ShowFileComponent file={file} handleRemoveFile={handleRemoveFile} />
+  if (file)
+    return (
+      <ShowFileComponent
+        file={file}
+        handleRemoveFile={handleRemoveFile}
+        previewWith={previewWith}
+      />
+    )
 
   return <InputSingleFileComponent {...inputProps} />
 }

@@ -20,13 +20,13 @@ export const inputSingleFileVariants = tv({
   },
 })
 
-interface InputSingleFileProps
+interface InputSingleFileComponentProps
   extends VariantProps<typeof inputSingleFileVariants>,
     Omit<React.ComponentProps<'input'>, 'size'> {
   error?: React.ReactNode
 }
 
-export default function InputSingleFile(props: InputSingleFileProps) {
+const InputSingleFileComponent = (props: InputSingleFileComponentProps) => {
   const { size, error, ...inputProps } = props
 
   return (
@@ -58,24 +58,56 @@ export default function InputSingleFile(props: InputSingleFileProps) {
           Erro na imagem
         </Text>
       )}
+    </div>
+  )
+}
 
-      <div
-        className={`
+interface ShowFileComponentProps {
+  file: File
+  handleRemoveFile: () => void
+}
+
+const ShowFileComponent = (props: ShowFileComponentProps) => {
+  const { file, handleRemoveFile } = props
+
+  return (
+    <div
+      className={`
           flex items-center gap-2 p-2
           border border-solid border-border-primary rounded-md
         `}
-      >
-        <Icon svg={Icons.Image} className="w-10 h-10 fill-placeholder" />
+    >
+      <Icon svg={Icons.Image} className="w-10 h-10 fill-placeholder" />
 
-        <div className="flex flex-col">
-          <Text variant="label-medium">nome_arquivo.png</Text>
-          <button type="button" className={`p-0 m-0 cursor-pointer w-min truncate`}>
-            <Text variant="label-small" color="red" className="hover:underline">
-              Remover imagem
-            </Text>
-          </button>
-        </div>
+      <div className="flex flex-col">
+        <Text variant="label-medium">{file.name}</Text>
+
+        <button
+          type="button"
+          onClick={handleRemoveFile}
+          className={`p-0 m-0 cursor-pointer w-min truncate`}
+        >
+          <Text variant="label-small" color="red" className="hover:underline">
+            Remover imagem
+          </Text>
+        </button>
       </div>
     </div>
   )
+}
+
+interface InputSingleFileProps
+  extends InputSingleFileComponentProps,
+    Omit<ShowFileComponentProps, 'file'> {
+  file?: File
+}
+
+export default function InputSingleFile(props: InputSingleFileProps) {
+  const { file, handleRemoveFile, ...inputProps } = props
+
+  console.log(file)
+
+  if (file) return <ShowFileComponent file={file} handleRemoveFile={handleRemoveFile} />
+
+  return <InputSingleFileComponent {...inputProps} />
 }

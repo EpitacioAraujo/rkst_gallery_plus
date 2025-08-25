@@ -1,0 +1,121 @@
+import * as DialogPrimitive from '@radix-ui/react-dialog'
+import Card from './card'
+import classNames from 'classnames'
+import ButtonIcon from './button-icon'
+import { Icons } from './icons'
+import Divider from './divider'
+
+export const Dialog = DialogPrimitive.Root
+
+export const DialogTrigger = DialogPrimitive.Trigger
+
+export const DialogClose = DialogPrimitive.Close
+
+interface DialogOverlayInterface extends React.ComponentProps<typeof DialogPrimitive.Overlay> {}
+
+export function DialogOverlay(props: DialogOverlayInterface) {
+  const { className, ...rest } = props
+
+  return (
+    <DialogPrimitive.Overlay
+      className={classNames(
+        `
+          fixed inset-0 z-[50] bg-background-secondary/60 
+          backdrop-blur-sm
+          data-[state=open]:animate-in
+          data-[state=open]:fade-in-0
+          data-[state=closed]:animate-out
+          data-[state=closed]:fade-out-0
+        `,
+        className,
+      )}
+      {...rest}
+    />
+  )
+}
+
+interface DialogContentProps extends React.ComponentProps<typeof DialogPrimitive.Content> {}
+
+export function DialogContent(props: DialogContentProps) {
+  const { children, ref, className, ...rest } = props
+
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Content
+        ref={ref}
+        className={classNames(
+          `
+            fixed left-[50%] top-[50%] w-full max-w-[32rem] 
+            z-[60] translate-x-[-50%] translate-y-[-50%] 
+            data-[state=open]:animate-in
+            data-[state=open]:fade-in-0
+            data-[state=open]:slide-in-from-bottom-[48%]
+            data-[state=closed]:animate-out
+            data-[state=closed]:fade-out-0
+            data-[state=closed]:slide-out-to-bottom-[48%]
+          `,
+          className,
+        )}
+        {...rest}
+      >
+        <Card size="lg" variant="primary">
+          {children}
+        </Card>
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  )
+}
+
+interface DialogHeaderProps extends React.ComponentProps<'div'> {}
+
+export function DialogHeader(props: DialogHeaderProps) {
+  const { children } = props
+
+  return (
+    <>
+      <div
+        className={`
+        flex items-center justify-between
+        border-b border-b-border-secondary
+        `}
+      >
+        {children}
+
+        <DialogClose asChild>
+          <ButtonIcon icon={Icons.X} variant="ghost" />
+        </DialogClose>
+      </div>
+
+      <Divider />
+    </>
+  )
+}
+
+interface DialogBodyProps extends React.ComponentProps<'div'> {}
+
+export function DialogBody(props: DialogBodyProps) {
+  const { children } = props
+
+  return <div className={`py-4`}>{children}</div>
+}
+
+interface DialogBottomProps extends React.ComponentProps<'div'> {}
+
+export function DialogBottom(props: DialogBottomProps) {
+  const { children } = props
+
+  return (
+    <>
+      <Divider />
+
+      <div
+        className={`
+          mt-4 flex items-center justify-end gap-4
+          border-b border-b-border-secondary
+        `}
+      >
+        {children}
+      </div>
+    </>
+  )
+}

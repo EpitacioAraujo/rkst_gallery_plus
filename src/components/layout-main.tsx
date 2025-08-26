@@ -5,8 +5,8 @@ import { MainContent } from './main-content'
 export function LayoutMain() {
   return (
     <>
-      <MainHeader className="mt-9" />
-      <MainContent className="my-4">
+      <MainHeader className="mt-9 w-full max-w-screen-lg mx-auto" />
+      <MainContent className="my-4 w-full max-w-screen-lg mx-auto">
         <Outlet />
       </MainContent>
     </>

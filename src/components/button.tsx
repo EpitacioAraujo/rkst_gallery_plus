@@ -6,7 +6,7 @@ import SpinnerIcon from '../assets/icons/spinner.svg?react'
 import cx from 'classnames'
 
 export const buttonVariants = tv({
-  base: 'flex items-center justify-center cursor-pointer transition rounded group gap-1',
+  base: 'w-fit flex items-center justify-center cursor-pointer transition rounded group gap-1',
   variants: {
     variant: {
       primary: 'bg-accent-brand hover:bg-accent-brand-light',

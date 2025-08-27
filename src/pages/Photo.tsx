@@ -4,6 +4,8 @@ import Container from '../components/container'
 import type { Photo } from '../context/photo/model/photo'
 import { PhotoNavigator } from '../context/photo/components/photos-navigator'
 import Skeleton from '../components/skeleton'
+import Image from '../components/image'
+import Button from '../components/button'
 
 export function Photo() {
   const { id } = useParams()
@@ -39,6 +41,26 @@ export function Photo() {
           withoutNext
         />
       </header>
+
+      <main className="grid grid-cols-[2fr_1fr] gap-8 mt-8">
+        <div className="flex flex-col gap-4">
+          {isLoading ? (
+            <Skeleton className="h-[21rem]" />
+          ) : (
+            <Image src={photo.url} className="h-[21rem]" />
+          )}
+
+          {isLoading ? (
+            <Skeleton className="h-10 w-24" />
+          ) : (
+            <Button variant="destructive">Excluir</Button>
+          )}
+        </div>
+
+        <div>
+          <Text variant="heading-medium">Álbums</Text>
+        </div>
+      </main>
     </Container>
   )
 }

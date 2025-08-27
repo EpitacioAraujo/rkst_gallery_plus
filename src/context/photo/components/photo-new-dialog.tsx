@@ -20,6 +20,7 @@ import {
   AlbumsListSelectableVariants,
 } from '../../album/components/albums-list-selectable'
 import type { Album } from '../../album/models/album'
+import { DialogClose } from '@radix-ui/react-dialog'
 
 interface PhotoNewDialogProps {
   trigger: React.ReactNode
@@ -93,7 +94,9 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
         </DialogBody>
 
         <DialogBottom>
-          <Button variant="secondary">Cancelar</Button>
+          <DialogClose>
+            <Button variant="secondary">Cancelar</Button>
+          </DialogClose>
           <Button variant="primary">Adicionar</Button>
         </DialogBottom>
       </DialogContent>

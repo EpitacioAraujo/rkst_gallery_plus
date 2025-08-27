@@ -10,6 +10,7 @@ import Divider from './divider'
 import { useCallback, useState } from 'react'
 import { debounce } from '../helpers/functions'
 import { PhotoNewDialog } from '../context/photo/components/photo-new-dialog'
+import { AlbumNewDialog } from '../context/album/components/album-new-dialog'
 
 interface MainHeaderProps extends React.ComponentPropsWithoutRef<'header'> {}
 
@@ -52,7 +53,7 @@ export function MainHeader(props: MainHeaderProps) {
 
       <PhotoNewDialog trigger={<Button variant="primary">Nova foto</Button>} />
 
-      <Button variant="secondary">Criar álbum</Button>
+      <AlbumNewDialog trigger={<Button variant="secondary">Criar álbum</Button>} />
     </Container>
   )
 }

@@ -14,15 +14,15 @@ function PhotoWidgetView({ photo }: { photo: Photo }) {
       <Text>{photo.description}</Text>
 
       <div className="flex flex-wrap gap-2">
-        {photo.album.slice(0, 2).map((album) => (
+        {photo.albums.slice(0, 2).map((album) => (
           <Badge key={album.id}>
             <Text variant="label-small">{album.title}</Text>
           </Badge>
         ))}
 
-        {photo.album.length > 1 && (
+        {photo.albums.length > 1 && (
           <Badge>
-            <Text variant="label-small">{`+ ${photo.album.length - 1}`}</Text>
+            <Text variant="label-small">{`+ ${photo.albums.length - 1}`}</Text>
           </Badge>
         )}
       </div>

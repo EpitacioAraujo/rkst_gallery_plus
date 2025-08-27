@@ -6,6 +6,7 @@ import { PhotoNavigator } from '../context/photo/components/photos-navigator'
 import Skeleton from '../components/skeleton'
 import Image from '../components/image'
 import Button from '../components/button'
+import { AlbumsListSelectable } from '../context/album/components/albums-list-selectable'
 
 export function Photo() {
   const { id } = useParams()
@@ -15,7 +16,7 @@ export function Photo() {
   const photo: Photo = {
     id: '1',
     description: 'Photo 1',
-    album: [
+    albums: [
       {
         id: '1',
         title: 'Album 1',
@@ -42,12 +43,12 @@ export function Photo() {
         />
       </header>
 
-      <main className="grid grid-cols-[2fr_1fr] gap-8 mt-8">
+      <main className="grid grid-cols-[21rem_1fr] gap-4 mt-8">
         <div className="flex flex-col gap-4">
           {isLoading ? (
-            <Skeleton className="h-[21rem]" />
+            <Skeleton className="h-auto" />
           ) : (
-            <Image src={photo.url} className="h-[21rem]" />
+            <Image src={photo.url} className="h-auto" />
           )}
 
           {isLoading ? (
@@ -59,6 +60,22 @@ export function Photo() {
 
         <div>
           <Text variant="heading-medium">Álbums</Text>
+
+          <AlbumsListSelectable
+            photo={photo}
+            albums={[
+              {
+                id: '1',
+                title: 'Album 1',
+              },
+              {
+                id: '2',
+                title: 'Album 2',
+              },
+            ]}
+            handleToggleChecked={(state, album) => console.log(state, album)}
+            isLoading={isLoading}
+          />
         </div>
       </main>
     </Container>

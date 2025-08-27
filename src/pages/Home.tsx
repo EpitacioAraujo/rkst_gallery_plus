@@ -25,7 +25,7 @@ export function Home() {
           {
             id: '1',
             description: 'Photo 1',
-            album: [
+            albums: [
               {
                 id: '1',
                 title: 'Album 1',
@@ -36,7 +36,7 @@ export function Home() {
           {
             id: '2',
             description: 'Photo 1',
-            album: [
+            albums: [
               {
                 id: '1',
                 title: 'Album 1',
@@ -47,7 +47,7 @@ export function Home() {
           {
             id: '3',
             description: 'Photo 1',
-            album: [
+            albums: [
               {
                 id: '1',
                 title: 'Album 1',

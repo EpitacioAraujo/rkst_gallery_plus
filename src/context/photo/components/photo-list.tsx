@@ -6,6 +6,8 @@ import { PhotoWidget } from './photo-widget'
 
 interface PhotoListProps extends PhotoListModel {
   isLoading?: boolean
+  photos: Photo[]
+  total: number
 }
 
 export function PhotoList(props: PhotoListProps) {

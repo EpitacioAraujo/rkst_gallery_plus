@@ -4,5 +4,5 @@ export interface Photo {
   id: string
   url: string
   description: string
-  album: Album[]
+  albums: Album[]
 }

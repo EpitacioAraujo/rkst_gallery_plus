@@ -4,12 +4,15 @@ import classNames from 'classnames'
 import ButtonIcon from './button-icon'
 import { Icons } from './icons'
 import Divider from './divider'
+import cx from 'classnames'
 
 export const Dialog = DialogPrimitive.Root
 
 export const DialogTrigger = DialogPrimitive.Trigger
 
 export const DialogClose = DialogPrimitive.Close
+
+export const DialogTitle = DialogPrimitive.Title
 
 interface DialogOverlayInterface extends React.ComponentProps<typeof DialogPrimitive.Overlay> {}
 
@@ -94,9 +97,13 @@ export function DialogHeader(props: DialogHeaderProps) {
 interface DialogBodyProps extends React.ComponentProps<'div'> {}
 
 export function DialogBody(props: DialogBodyProps) {
-  const { children } = props
+  const { children, className, ...rest } = props
 
-  return <div className={`py-4`}>{children}</div>
+  return (
+    <div className={cx(`py-4`, className)} {...rest}>
+      {children}
+    </div>
+  )
 }
 
 interface DialogBottomProps extends React.ComponentProps<'div'> {}

@@ -110,60 +110,87 @@ const InputSingleFileComponent = (props: InputSingleFileComponentProps) => {
 
 interface ShowFileComponentProps {
   file: File
-  previewWith?: React.ReactNode
+  fileType: string
+  previewComponentMap?: Record<string, React.ComponentType<{ fileType: string; file: File }>>
   handleRemoveFile: () => void
+  hiddenFileActions?: boolean
 }
 
-const ShowFileComponent = (props: ShowFileComponentProps) => {
-  const { file, handleRemoveFile, previewWith } = props
+const ShowFileComponent = (props: ShowFileComponentProps & { allowedExtensions: string[] }) => {
+  const {
+    file,
+    fileType,
+    handleRemoveFile,
+    previewComponentMap,
+    allowedExtensions,
+    hiddenFileActions,
+  } = props
+  const isAcceptableType = allowedExtensions.includes(fileType)
+  const PreviewComponent = isAcceptableType ? previewComponentMap?.[fileType] : undefined
 
   return (
     <>
-      {previewWith}
+      {PreviewComponent ? <PreviewComponent fileType={fileType} file={file} /> : null}
 
-      <div
-        className={`
+      {!hiddenFileActions && (
+        <div
+          className={`
           flex items-center gap-2 p-2
           border border-solid border-border-primary rounded-md
         `}
-      >
-        <Icon svg={Icons.Image} className="w-10 h-10 fill-placeholder" />
+        >
+          <Icon svg={Icons.Image} className="w-10 h-10 fill-placeholder" />
 
-        <div className="flex flex-col">
-          <Text variant="label-medium">{file.name}</Text>
+          <div className="flex flex-col">
+            <Text variant="label-medium">{file.name}</Text>
 
-          <button
-            type="button"
-            onClick={handleRemoveFile}
-            className={`p-0 m-0 cursor-pointer w-min truncate`}
-          >
-            <Text variant="label-small" color="red" className="hover:underline">
-              Remover imagem
-            </Text>
-          </button>
+            <button
+              type="button"
+              onClick={handleRemoveFile}
+              className={`p-0 m-0 cursor-pointer w-min truncate`}
+            >
+              <Text variant="label-small" color="red" className="hover:underline">
+                Remover imagem
+              </Text>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </>
   )
 }
 
 interface InputSingleFileProps
   extends InputSingleFileComponentProps,
-    Omit<ShowFileComponentProps, 'file'> {
+    Omit<ShowFileComponentProps, 'file' | 'fileType'> {
   file?: File
+  handleRemoveFile: () => void
+  previewComponentMap: Record<string, React.ComponentType<{ fileType: string; file: File }>>
 }
 
 export default function InputSingleFile(props: InputSingleFileProps) {
-  const { file, handleRemoveFile, previewWith, ...inputProps } = props
+  const {
+    file,
+    handleRemoveFile,
+    previewComponentMap,
+    allowedExtensions,
+    hiddenFileActions,
+    ...inputProps
+  } = props
 
-  if (file)
+  if (file) {
+    const fileType = file.name.split('.').pop()?.toLowerCase() || ''
     return (
       <ShowFileComponent
         file={file}
+        fileType={fileType}
+        previewComponentMap={previewComponentMap}
         handleRemoveFile={handleRemoveFile}
-        previewWith={previewWith}
+        allowedExtensions={allowedExtensions}
+        hiddenFileActions={hiddenFileActions}
       />
     )
+  }
 
-  return <InputSingleFileComponent {...inputProps} />
+  return <InputSingleFileComponent allowedExtensions={allowedExtensions} {...inputProps} />
 }

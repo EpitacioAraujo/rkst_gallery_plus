@@ -5,17 +5,20 @@ import { createSerializer, useQueryState, parseAsString } from 'nuqs'
 
 const createSearchParams = createSerializer({
   albumId: parseAsString,
+  q: parseAsString,
 })
 
 export function usePhotos() {
   const [albumId, setAlbumId] = useQueryState('albumId')
+  const [q, setQ] = useQueryState('q')
 
   const { data, isLoading } = useQuery({
-    queryKey: ['photos', albumId],
+    queryKey: ['photos', albumId, q],
     queryFn: async () =>
       fetcher<Photo[]>(
         `/photos${createSearchParams({
           albumId,
+          q,
         })}`,
       ),
   })
@@ -26,6 +29,8 @@ export function usePhotos() {
     filters: {
       albumId,
       setAlbumId,
+      q,
+      setQ,
     },
   }
 }

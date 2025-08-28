@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import type { Album } from '../../models/album'
 import type { AlbumsListSelectableProps } from './types'
+import Text from '../../../../components/text'
 
 export function AlbumsListSelectable(props: AlbumsListSelectableProps) {
   const {
@@ -39,6 +40,14 @@ export function AlbumsListSelectable(props: AlbumsListSelectableProps) {
 
   if (isLoading) {
     return <SkeletonComponent />
+  }
+
+  if (props.albums.length === 0) {
+    return (
+      <Text variant="label-medium" className="text-placeholder">
+        Nenhum álbum cadastrado
+      </Text>
+    )
   }
 
   return (

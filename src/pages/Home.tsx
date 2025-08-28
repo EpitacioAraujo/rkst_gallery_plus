@@ -1,10 +1,36 @@
-import { AlbumsFilter } from '../context/album/components/albums-filter'
+import { useState } from 'react'
+import { AlbumsListSelectableVariants } from '../context/album/components/albums-list-selectable'
+import { AlbumsListSelectable } from '../context/album/components/albums-list-selectable/core'
+import { useAlbums } from '../context/album/hooks/use-albums'
 import { PhotoList } from '../context/photo/components/photo-list'
+import type { Album } from '../context/album/models/album'
+import Button from '../components/button'
+import Text from '../components/text'
 
 export function Home() {
+  const { albums, isLoading } = useAlbums()
+
+  const [checkedAlbums, setCheckedAlbums] = useState<Album[]>([])
+
   return (
     <>
-      <AlbumsFilter
+      <div className="flex gap-4 items-center">
+        <Text variant="label-medium">Álbums: </Text>
+        <Button>
+          <Text>Todos</Text>
+        </Button>
+
+        <AlbumsListSelectable
+          isLoading={isLoading}
+          albums={albums}
+          checkedAlbums={checkedAlbums}
+          handleChangeCheckedlist={setCheckedAlbums}
+          ViewComponent={AlbumsListSelectableVariants.ButtonVariant.View}
+          SkeletonComponent={AlbumsListSelectableVariants.ButtonVariant.Skeleton}
+        />
+      </div>
+
+      {/* <AlbumsFilter
         isLoading={false}
         albums={[
           {
@@ -17,7 +43,7 @@ export function Home() {
           },
         ]}
         className="my-10"
-      />
+      /> */}
 
       <PhotoList
         isLoading={false}

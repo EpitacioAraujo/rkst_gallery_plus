@@ -21,6 +21,7 @@ import {
 } from '../../album/components/albums-list-selectable'
 import type { Album } from '../../album/models/album'
 import { DialogClose } from '@radix-ui/react-dialog'
+import { useAlbums } from '../../album/hooks/use-albums'
 
 interface PhotoNewDialogProps {
   trigger: React.ReactNode
@@ -29,18 +30,7 @@ interface PhotoNewDialogProps {
 export function PhotoNewDialog(props: PhotoNewDialogProps) {
   const { trigger } = props
 
-  const albums: Album[] = [
-    {
-      id: '1',
-      title: 'Album 1',
-    },
-    {
-      id: '2',
-      title: 'Album 2',
-    },
-  ]
-
-  const isLoading = false
+  const { albums, isLoading: isLoadingAlbums } = useAlbums()
 
   const [checkedAlbums, setCheckedAlbums] = useState<Album[]>([])
 
@@ -84,7 +74,7 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
           />
 
           <AlbumsListSelectable
-            isLoading={isLoading}
+            isLoading={isLoadingAlbums}
             albums={albums}
             checkedAlbums={checkedAlbums}
             handleChangeCheckedlist={setCheckedAlbums}

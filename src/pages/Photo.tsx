@@ -9,21 +9,12 @@ import {
   AlbumsListSelectable,
   AlbumsListSelectableVariants,
 } from '../context/album/components/albums-list-selectable/index'
-import type { Album } from '../context/album/models/album'
+import { useAlbums } from '../context/album/hooks/use-albums'
 
 export function Photo() {
   const isLoading = false
 
-  const albums: Album[] = [
-    {
-      id: '1',
-      title: 'Album 1',
-    },
-    {
-      id: '2',
-      title: 'Album 2',
-    },
-  ]
+  const { albums, isLoading: isLoadingAlbums } = useAlbums()
 
   const photo: Photo = {
     id: '1',
@@ -72,7 +63,7 @@ export function Photo() {
             albums={albums}
             checkedAlbums={photo.albums}
             handleChangeCheckedlist={console.log}
-            isLoading={isLoading}
+            isLoading={isLoadingAlbums}
             ViewComponent={AlbumsListSelectableVariants.ListVariant.View}
             SkeletonComponent={AlbumsListSelectableVariants.ListVariant.Skeleton}
           />

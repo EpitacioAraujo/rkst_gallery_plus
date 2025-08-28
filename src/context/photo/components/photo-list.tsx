@@ -28,6 +28,15 @@ export function PhotoList(props: PhotoListProps) {
       </div>
     )
 
+  if (photos.length === 0)
+    return (
+      <div className="h-80 flex justify-center items-center">
+        <Text variant="heading-large" className="text-placeholder text-center">
+          Nenhuma foto <br /> cadastrada
+        </Text>
+      </div>
+    )
+
   return (
     <div className="flex justify-end flex-col gap-4">
       <Text as="div" className="flex justify-end items-top gap-2 text-right text-placeholder">

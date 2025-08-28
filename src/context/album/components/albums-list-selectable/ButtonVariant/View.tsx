@@ -5,8 +5,6 @@ import cx from 'classnames'
 export function AlbumsListSelectableButtonView(props: AlbumsListSelectableViewProps) {
   const { albums, handleToggleCheckedFactory, isChecked, ...rest } = props
 
-  console.log('renderER')
-
   return (
     <ul className={`flex gap-4`} {...rest}>
       {albums.map((album) => (

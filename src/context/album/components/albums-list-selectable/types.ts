@@ -13,6 +13,7 @@ export interface AlbumsListSelectableProps
   > {
   isLoading: boolean
   checkedAlbums: Album[]
+  selectionMode?: 'single' | 'multiple'
   variant?: 'list' | 'button'
   handleChangeCheckedlist: (albums: Album[]) => void
   ViewComponent: React.ComponentType<AlbumsListSelectableViewProps>

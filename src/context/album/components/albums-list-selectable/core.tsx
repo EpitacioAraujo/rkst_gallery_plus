@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import type { Album } from '../../models/album'
 import type { AlbumsListSelectableProps } from './types'
 import Text from '../../../../components/text'
@@ -10,6 +10,7 @@ export function AlbumsListSelectable(props: AlbumsListSelectableProps) {
     isLoading,
     handleChangeCheckedlist,
     checkedAlbums,
+    selectionMode = 'multiple',
     ...viewProps
   } = props
 
@@ -22,7 +23,9 @@ export function AlbumsListSelectable(props: AlbumsListSelectableProps) {
       const isChecked = ev.target.checked
       let newCheckedAlbums: Album[] = []
 
-      if (isChecked) {
+      if (selectionMode === 'single') {
+        newCheckedAlbums = isChecked ? [album] : []
+      } else if (isChecked) {
         newCheckedAlbums = [...checkedAlbums, album]
       } else {
         newCheckedAlbums = checkedAlbums.filter((a) => a.id !== album.id)
@@ -31,12 +34,6 @@ export function AlbumsListSelectable(props: AlbumsListSelectableProps) {
       handleChangeCheckedlist(newCheckedAlbums)
     }
   }
-
-  useEffect(() => {
-    return () => {
-      handleChangeCheckedlist([])
-    }
-  }, [handleChangeCheckedlist])
 
   if (isLoading) {
     return <SkeletonComponent />

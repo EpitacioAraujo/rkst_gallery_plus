@@ -26,7 +26,7 @@ function PhotoNavigatorView(props: PhotoNavigatorViewProps) {
     <div className="flex flex-row gap-2">
       <Button
         variant="secondary"
-        onClick={withoutPreview ? onPreview : undefined}
+        onClick={!withoutPreview ? onPreview : undefined}
         disabled={withoutPreview}
       >
         <Icons.ChevronLeft className="fill-accent-paragraph"></Icons.ChevronLeft>
@@ -35,7 +35,7 @@ function PhotoNavigatorView(props: PhotoNavigatorViewProps) {
       <Button
         variant="secondary"
         icon={Icons.ChevronRight}
-        onClick={withoutNext ? onNext : undefined}
+        onClick={!withoutNext ? onNext : undefined}
         disabled={withoutNext}
       >
         Próxima imagem

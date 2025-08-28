@@ -10,12 +10,13 @@ import {
   AlbumsListSelectableVariants,
 } from '../context/album/components/albums-list-selectable/index'
 import { useAlbums } from '../context/album/hooks/use-albums'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { usePhoto } from '../context/photo/hooks/use-photo'
 
 export function Photo() {
   const { id } = useParams()
-  const { photo, isLoading: isLoadingPhoto } = usePhoto(id)
+  const navigate = useNavigate()
+  const { photo, isLoading: isLoadingPhoto, previousPhotoId, nextPhotoId } = usePhoto(id)
   const { albums, isLoading: isLoadingAlbums } = useAlbums()
 
   const loadedPhoto = photo || ({} as Photo)
@@ -33,10 +34,10 @@ export function Photo() {
 
         <PhotoNavigator
           isLoading={isLoadingPhoto}
-          onPreview={() => console.log('preview')}
-          onNext={() => console.log('next')}
-          withoutPreview
-          withoutNext
+          onPreview={() => navigate(`/photo/${previousPhotoId}`)}
+          onNext={() => navigate(`/photo/${nextPhotoId}`)}
+          withoutPreview={previousPhotoId === null}
+          withoutNext={nextPhotoId === null}
         />
       </header>
 

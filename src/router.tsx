@@ -9,7 +9,7 @@ export function Router() {
       <Routes>
         <Route element={<LayoutMain />}>
           <Route path="/" element={<Home />} />
-          <Route path="/photos/:id" element={<Photo />} />
+          <Route path="/photo/:id" element={<Photo />} />
         </Route>
       </Routes>
     </BrowserRouter>

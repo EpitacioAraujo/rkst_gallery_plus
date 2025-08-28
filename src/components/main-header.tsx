@@ -27,7 +27,7 @@ export function MainHeader(props: MainHeaderProps) {
   const fetchPhotos = useCallback(
     debounce((value: string) => {
       filters.setQ(value)
-    }, 300),
+    }, 1000),
     [],
   )
 

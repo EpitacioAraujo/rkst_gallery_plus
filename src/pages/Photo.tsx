@@ -1,5 +1,4 @@
 import Text from '../components/text'
-import Container from '../components/container'
 import type { Photo } from '../context/photo/model/photo'
 import { PhotoNavigator } from '../context/photo/components/photos-navigator'
 import Skeleton from '../components/skeleton'
@@ -24,7 +23,7 @@ export function Photo() {
   if (!isLoadingPhoto && !photo) return <Text>Foto não encontrada</Text>
 
   return (
-    <Container className="w-full flex flex-col px-0">
+    <div className="flex flex-col">
       <header className="w-full flex justify-between items-center gap-2">
         {isLoadingPhoto ? (
           <Skeleton className="h-10 flex-[0.75]" />
@@ -72,6 +71,6 @@ export function Photo() {
           />
         </div>
       </main>
-    </Container>
+    </div>
   )
 }

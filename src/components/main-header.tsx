@@ -38,7 +38,7 @@ const Component = (props: MainHeaderProps) => {
   return (
     <Container
       as="header"
-      className={cx(`grid grid-cols-[auto_1fr_auto_auto_auto] items-center gap-4 px-0`, className)}
+      className={cx(`grid grid-cols-[auto_1fr_auto_auto_auto] items-center gap-4`, className)}
       {...rest}
     >
       <Link to="/">

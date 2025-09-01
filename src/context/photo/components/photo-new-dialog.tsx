@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState, useTransition } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Button from '../../../components/button'
@@ -25,6 +25,7 @@ import { useAlbums } from '../../album/hooks/use-albums'
 import { photoNewSchema, type IPhotoNewSchema } from '../photo-schema'
 import { InputSingleFile } from '../../../components/input-single-file'
 import type { Album } from '../../album/models/album'
+import { usePhoto } from '../hooks/use-photo'
 
 interface PhotoNewDialogProps {
   children: React.ReactNode
@@ -32,8 +33,12 @@ interface PhotoNewDialogProps {
 
 export function PhotoNewDialog(props: PhotoNewDialogProps) {
   const { children } = props
+  const { createPhoto } = usePhoto()
+  const { albums, albumsDictionary, isLoading: isLoadingAlbums } = useAlbums()
 
-  const { albums, isLoading: isLoadingAlbums } = useAlbums()
+  const [isPhotoNewPending, startPhotoNewTransition] = useTransition()
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
 
   const {
     handleSubmit,
@@ -55,15 +60,18 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
   const selectedAlbums = watch(`albums`)
   const selectedAlbumsMapper = useMemo(() => {
     if (!selectedAlbums) return []
-    return albums.filter((album) => selectedAlbums.includes(album.id))
-  }, [albums, selectedAlbums])
+    return selectedAlbums.map((id) => albumsDictionary[id])
+  }, [albumsDictionary, selectedAlbums])
 
-  const onSubmit = (data: IPhotoNewSchema) => {
-    console.log(data)
+  const onSubmit = (payload: IPhotoNewSchema) => {
+    startPhotoNewTransition(async () => {
+      await createPhoto(payload)
+      setIsDialogOpen(false)
+    })
   }
 
   return (
-    <Dialog>
+    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogOverlay />
       <DialogContent>
@@ -107,12 +115,17 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
         </DialogBody>
 
         <DialogBottom>
-          <DialogClose asChild>
+          <DialogClose asChild disabled={isPhotoNewPending}>
             <Button variant="secondary">Cancelar</Button>
           </DialogClose>
 
-          <Button variant="primary" type="submit" form="photo-new-form">
-            Adicionar
+          <Button
+            disabled={isPhotoNewPending}
+            variant="primary"
+            type="submit"
+            form="photo-new-form"
+          >
+            {isPhotoNewPending ? 'Adicionando...' : 'Adicionar'}
           </Button>
         </DialogBottom>
       </DialogContent>

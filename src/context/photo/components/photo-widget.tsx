@@ -26,7 +26,7 @@ function PhotoWidgetView({ photo }: { photo: Photo }) {
 
         {photo.albums.length > 1 && (
           <Badge>
-            <Text variant="label-small">{`+ ${photo.albums.length - 1}`}</Text>
+            <Text variant="label-small">{`+ ${photo.albums.length - 2}`}</Text>
           </Badge>
         )}
       </div>

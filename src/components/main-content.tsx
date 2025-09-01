@@ -1,7 +1,11 @@
+import { memo } from 'react'
+
 interface MainContentProps extends React.ComponentPropsWithoutRef<'main'> {}
 
-export function MainContent(props: MainContentProps) {
+const Component = (props: MainContentProps) => {
   const { children, ...rest } = props
 
   return <main {...rest}>{children}</main>
 }
+
+export const MainContent = memo(Component)

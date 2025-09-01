@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { memo, useCallback } from 'react'
 
 import Container from './container'
 import { Logo } from './logo'
@@ -16,7 +16,7 @@ import cx from 'classnames'
 
 interface MainHeaderProps extends React.ComponentPropsWithoutRef<'header'> {}
 
-export function MainHeader(props: MainHeaderProps) {
+const Component = (props: MainHeaderProps) => {
   const { className, ...rest } = props
 
   const { pathname } = useLocation()
@@ -45,17 +45,21 @@ export function MainHeader(props: MainHeaderProps) {
         <Logo className="h-5" />
       </Link>
 
-      <>
+      <div>
         {pathname == '/' && (
           <InputText icon={Icons.Search} placeholder="Buscar fotos" onChange={handleInputChange} />
         )}
-      </>
+      </div>
 
       <Divider orientation="vertical" />
 
-      <PhotoNewDialog trigger={<Button variant="primary">Nova foto</Button>} />
+      <PhotoNewDialog>
+        <Button variant="primary">Nova foto</Button>
+      </PhotoNewDialog>
 
       <AlbumNewDialog trigger={<Button variant="secondary">Criar álbum</Button>} />
     </Container>
   )
 }
+
+export const MainHeader = memo(Component)

@@ -1,9 +1,9 @@
-import React from 'react'
+import React, { memo } from 'react'
 import type { Album } from '../../models/album'
 import type { AlbumsListSelectableProps } from './types'
 import Text from '../../../../components/text'
 
-export function AlbumsListSelectable(props: AlbumsListSelectableProps) {
+const Component = (props: AlbumsListSelectableProps) => {
   const {
     ViewComponent,
     SkeletonComponent,
@@ -55,3 +55,5 @@ export function AlbumsListSelectable(props: AlbumsListSelectableProps) {
     />
   )
 }
+
+export const AlbumsListSelectable = memo(Component)

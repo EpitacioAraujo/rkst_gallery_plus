@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import Button from '../../../components/button'
 import {
   Dialog,
   DialogBody,
   DialogBottom,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogOverlay,
@@ -11,37 +14,57 @@ import {
   DialogTrigger,
 } from '../../../components/dialog'
 import Image from '../../../components/image'
-import InputSingleFile from '../../../components/input-single-file'
+
 import InputText from '../../../components/input-text'
 import Text from '../../../components/text'
-import { useForm } from 'react-hook-form'
 import {
   AlbumsListSelectable,
   AlbumsListSelectableVariants,
 } from '../../album/components/albums-list-selectable'
-import type { Album } from '../../album/models/album'
-import { DialogClose } from '@radix-ui/react-dialog'
 import { useAlbums } from '../../album/hooks/use-albums'
+import { photoNewSchema, type IPhotoNewSchema } from '../photo-schema'
+import { InputSingleFile } from '../../../components/input-single-file'
+import type { Album } from '../../album/models/album'
 
 interface PhotoNewDialogProps {
-  trigger: React.ReactNode
+  children: React.ReactNode
 }
 
 export function PhotoNewDialog(props: PhotoNewDialogProps) {
-  const { trigger } = props
+  const { children } = props
 
   const { albums, isLoading: isLoadingAlbums } = useAlbums()
 
-  const [checkedAlbums, setCheckedAlbums] = useState<Album[]>([])
+  const {
+    handleSubmit,
+    register,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(photoNewSchema),
+  })
 
-  const { register, setValue, watch } = useForm()
+  const handleCheckedItems = (items: Album[]) => {
+    setValue(
+      `albums`,
+      items.map((item) => item.id),
+    )
+  }
 
-  const watchedFile = watch('file')
-  const file = useMemo(() => watchedFile?.[0], [watchedFile])
+  const selectedAlbums = watch(`albums`)
+  const selectedAlbumsMapper = useMemo(() => {
+    if (!selectedAlbums) return []
+    return albums.filter((album) => selectedAlbums.includes(album.id))
+  }, [albums, selectedAlbums])
+
+  const onSubmit = (data: IPhotoNewSchema) => {
+    console.log(data)
+  }
 
   return (
     <Dialog>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogOverlay />
       <DialogContent>
         <DialogHeader>
@@ -50,44 +73,47 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
           </DialogTitle>
         </DialogHeader>
 
-        <DialogBody className="flex flex-col gap-6">
-          <InputText placeholder="Titulo" {...register('title')} />
+        <DialogBody>
+          <form
+            className="flex flex-col gap-6"
+            id="photo-new-form"
+            onSubmit={handleSubmit(onSubmit)}
+          >
+            <InputText placeholder="Titulo" {...register('title')} error={errors.title?.message} />
 
-          <InputSingleFile
-            allowedExtensions={['jpg', 'jpeg', 'png']}
-            maxFileSizeInMB={50}
-            file={file}
-            previewComponentMap={{
-              ['jpg']: (props) => (
-                <Image src={URL.createObjectURL(props.file)} alt={props.file.name} />
-              ),
-              ['jpeg']: (props) => (
-                <Image src={URL.createObjectURL(props.file)} alt={props.file.name} />
-              ),
-              ['png']: (props) => (
-                <Image src={URL.createObjectURL(props.file)} alt={props.file.name} />
-              ),
-            }}
-            {...register('file')}
-            handleRemoveFile={() => setValue('file', null)}
-            hiddenFileActions
-          />
+            <InputSingleFile
+              allowedExtensions={['jpg', 'jpeg', 'png']}
+              maxFileSizeInMB={50}
+              previewComponentMap={{
+                ['jpg']: (props) => <Image src={props.src} alt={props.file.name} />,
+                ['jpeg']: (props) => <Image src={props.src} alt={props.file.name} />,
+                ['png']: (props) => <Image src={props.src} alt={props.file.name} />,
+              }}
+              value={watch('file') as unknown as FileList}
+              {...register('file')}
+              handleRemoveFile={() => setValue('file', null)}
+              error={errors.file?.message as string}
+            />
 
-          <AlbumsListSelectable
-            isLoading={isLoadingAlbums}
-            albums={albums}
-            checkedAlbums={checkedAlbums}
-            handleChangeCheckedlist={setCheckedAlbums}
-            ViewComponent={AlbumsListSelectableVariants.ButtonVariant.View}
-            SkeletonComponent={AlbumsListSelectableVariants.ButtonVariant.Skeleton}
-          />
+            <AlbumsListSelectable
+              isLoading={isLoadingAlbums}
+              albums={albums}
+              checkedAlbums={selectedAlbumsMapper}
+              handleChangeCheckedlist={handleCheckedItems}
+              ViewComponent={AlbumsListSelectableVariants.ButtonVariant.View}
+              SkeletonComponent={AlbumsListSelectableVariants.ButtonVariant.Skeleton}
+            />
+          </form>
         </DialogBody>
 
         <DialogBottom>
-          <DialogClose>
+          <DialogClose asChild>
             <Button variant="secondary">Cancelar</Button>
           </DialogClose>
-          <Button variant="primary">Adicionar</Button>
+
+          <Button variant="primary" type="submit" form="photo-new-form">
+            Adicionar
+          </Button>
         </DialogBottom>
       </DialogContent>
     </Dialog>

@@ -48,8 +48,7 @@ export function DialogContent(props: DialogContentProps) {
         ref={ref}
         className={classNames(
           `
-            fixed left-[50%] top-[50%] w-full max-w-[32rem] 
-            z-[60] translate-x-[-50%] translate-y-[-50%] 
+            fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%] z-[60]
             data-[state=open]:animate-in
             data-[state=open]:fade-in-0
             data-[state=open]:slide-in-from-bottom-[48%]
@@ -61,7 +60,7 @@ export function DialogContent(props: DialogContentProps) {
         )}
         {...rest}
       >
-        <Card size="lg" variant="primary">
+        <Card size="lg" variant="primary" className="w-full max-w-[100rem] max-h-[90vh]">
           {children}
         </Card>
       </DialogPrimitive.Content>

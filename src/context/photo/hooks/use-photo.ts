@@ -17,28 +17,41 @@ export function usePhoto(id?: string) {
   })
 
   async function createPhoto(payload: IPhotoNewSchema) {
-    const { data: photo } = await api.post<Photo>('/photos', {
-      title: payload.title,
-    })
-
-    await api.post(
-      `/photos/${photo.id}/image`,
-      {
-        file: payload.file,
-      },
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      },
-    )
-
-    if (payload.albums)
-      await api.put(`photos/${photo.id}/albums`, {
-        albumsIds: payload.albums,
+    try {
+      const { data: photo } = await api.post<Photo>('/photos', {
+        title: payload.title,
       })
 
-    queryClient.invalidateQueries({ queryKey: ['photos'] })
+      await api.post(
+        `/photos/${photo.id}/image`,
+        {
+          file: payload.file,
+        },
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        },
+      )
+
+      if (payload.albums)
+        await api.put(`photos/${photo.id}/albums`, {
+          albumsIds: payload.albums,
+        })
+
+      queryClient.invalidateQueries({ queryKey: ['photos'] })
+
+      return {
+        success: true,
+        message: 'Foto criada com sucesso',
+      }
+    } catch (error) {
+      return {
+        error: true,
+        message: 'Erro ao criar foto',
+        details: error,
+      }
+    }
   }
 
   return {

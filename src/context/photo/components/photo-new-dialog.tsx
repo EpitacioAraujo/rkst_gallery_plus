@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useTransition } from 'react'
+import { useMemo, useState, useTransition } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Button from '../../../components/button'
@@ -26,6 +26,7 @@ import { photoNewSchema, type IPhotoNewSchema } from '../photo-schema'
 import { InputSingleFile } from '../../../components/input-single-file'
 import type { Album } from '../../album/models/album'
 import { usePhoto } from '../hooks/use-photo'
+import { toast } from 'sonner'
 
 interface PhotoNewDialogProps {
   children: React.ReactNode
@@ -64,25 +65,35 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
     return selectedAlbums.map((id) => albumsDictionary[id])
   }, [albumsDictionary, selectedAlbums])
 
-  const onSubmit = (payload: IPhotoNewSchema) => {
-    startPhotoNewTransition(async () => {
-      await createPhoto(payload)
-      setIsDialogOpen(false)
+  function clearForm() {
+    reset({
+      albums: [],
+      title: '',
+      file: '',
     })
   }
 
-  useEffect(() => {
-    return () => {
-      reset({
-        albums: [],
-        title: '',
-        file: '',
-      })
+  function toogleDialogOpen(value: boolean) {
+    setIsDialogOpen(value)
+
+    if (value == false) {
+      clearForm()
     }
-  }, [reset])
+  }
+
+  const onSubmit = (payload: IPhotoNewSchema) => {
+    startPhotoNewTransition(async () => {
+      const result = await createPhoto(payload)
+      toast[result.error ? 'error' : 'success'](result.message)
+
+      if (result.success) {
+        toogleDialogOpen(false)
+      }
+    })
+  }
 
   return (
-    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+    <Dialog open={isDialogOpen} onOpenChange={toogleDialogOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogOverlay />
       <DialogContent>
@@ -92,9 +103,9 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
           </DialogTitle>
         </DialogHeader>
 
-        <DialogBody>
+        <DialogBody className="h-fit">
           <form
-            className="flex flex-col gap-6"
+            className="grid grid-rows-[auto_1fr_auto] gap-6 h-full"
             id="photo-new-form"
             onSubmit={handleSubmit(onSubmit)}
           >
@@ -104,9 +115,15 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
               allowedExtensions={['jpg', 'jpeg', 'png']}
               maxFileSizeInMB={50}
               previewComponentMap={{
-                ['jpg']: (props) => <Image src={props.src} alt={props.file.name} />,
-                ['jpeg']: (props) => <Image src={props.src} alt={props.file.name} />,
-                ['png']: (props) => <Image src={props.src} alt={props.file.name} />,
+                ['jpg']: (props) => (
+                  <Image src={props.src} alt={props.file.name} className="max-h-70 max-w-80" />
+                ),
+                ['jpeg']: (props) => (
+                  <Image src={props.src} alt={props.file.name} className="max-h-70 max-w-80" />
+                ),
+                ['png']: (props) => (
+                  <Image src={props.src} alt={props.file.name} className="max-h-70 max-w-80" />
+                ),
               }}
               value={watch('file') as unknown as FileList}
               {...register('file')}

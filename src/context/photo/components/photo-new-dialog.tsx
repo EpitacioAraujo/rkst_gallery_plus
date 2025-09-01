@@ -1,4 +1,4 @@
-import { useMemo, useState, useTransition } from 'react'
+import { useEffect, useMemo, useState, useTransition } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Button from '../../../components/button'
@@ -45,6 +45,7 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
     register,
     setValue,
     watch,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(photoNewSchema),
@@ -69,6 +70,16 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
       setIsDialogOpen(false)
     })
   }
+
+  useEffect(() => {
+    return () => {
+      reset({
+        albums: [],
+        title: '',
+        file: '',
+      })
+    }
+  }, [reset])
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

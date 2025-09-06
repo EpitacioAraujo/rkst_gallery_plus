@@ -52,7 +52,7 @@ interface IInputTextProps
   extends VariantProps<typeof inputTextWrapperVariants>,
     Omit<React.ComponentProps<'input'>, 'size' | 'disabled'> {
   icon?: React.ComponentProps<typeof Icon>['svg']
-  error?: React.ReactNode
+  error?: React.ReactNode | string
 }
 
 export default function InputText(props: IInputTextProps) {

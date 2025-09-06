@@ -14,6 +14,8 @@ export const DialogClose = DialogPrimitive.Close
 
 export const DialogTitle = DialogPrimitive.Title
 
+export const DialogDescription = DialogPrimitive.Description
+
 interface DialogOverlayInterface extends React.ComponentProps<typeof DialogPrimitive.Overlay> {}
 
 export function DialogOverlay(props: DialogOverlayInterface) {
@@ -117,7 +119,6 @@ export function DialogBottom(props: DialogBottomProps) {
       <div
         className={`
           mt-4 flex items-center justify-end gap-4
-          border-b border-b-border-secondary
         `}
       >
         {children}

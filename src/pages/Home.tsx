@@ -28,7 +28,7 @@ export function Home() {
   }, [photoFilters])
 
   return (
-    <>
+    <div className="mb-10">
       <div className="flex gap-4 items-center">
         <Text variant="label-medium">Álbums: </Text>
         <Button
@@ -50,6 +50,6 @@ export function Home() {
       </div>
 
       <PhotoList isLoading={isLoadingPhotos} photos={photos} total={photos.length} />
-    </>
+    </div>
   )
 }

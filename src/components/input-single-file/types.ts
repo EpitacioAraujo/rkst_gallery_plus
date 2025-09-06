@@ -15,13 +15,13 @@ export interface FileFieldProps extends Omit<React.ComponentProps<'input'>, 'siz
   maxFileSizeInMB: number
 }
 
-export interface CoreProps extends Omit<FilePreviewProps, 'file' | 'fileType'>, FileFieldProps {}
+export interface CoreProps extends Omit<FilePreviewProps, 'file' | 'fileType'>, FileFieldProps {
+  handleRemoveFile?: () => void
+}
 
 export interface InputSingleFileProps
-  extends Omit<FilePreviewProps, 'file' | 'fileType'>,
+  extends CoreProps,
     Omit<FileFieldProps, 'file' | 'fileType' | 'value'> {
   value?: FileList
   error?: string
-  handleRemoveFile: () => void
-  hiddenFileActions?: boolean
 }

@@ -11,16 +11,47 @@ import {
 import { useAlbums } from '../context/album/hooks/use-albums'
 import { useNavigate, useParams } from 'react-router'
 import { usePhoto } from '../context/photo/hooks/use-photo'
+import { toast } from 'sonner'
+import type { Album } from '../context/album/models/album'
 
 export function Photo() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { photo, isLoading: isLoadingPhoto, previousPhotoId, nextPhotoId } = usePhoto(id)
+
+  const {
+    photo,
+    isLoading: isLoadingPhoto,
+    previousPhotoId,
+    nextPhotoId,
+    deletePhoto,
+    updatePhotoAlbumsList,
+  } = usePhoto(id)
+
   const { albums, isLoading: isLoadingAlbums } = useAlbums()
 
   const loadedPhoto = photo || ({} as Photo)
 
   if (!isLoadingPhoto && !photo) return <Text>Foto não encontrada</Text>
+
+  const handleChangePhotoAlbumsList = async (newList: Album[]) => {
+    const result = await updatePhotoAlbumsList(
+      loadedPhoto.id,
+      newList.map((album) => album.id),
+    )
+    toast[result.error ? 'error' : 'success'](result.message)
+  }
+
+  const handleRemovePhoto = async () => {
+    if (!id) return
+
+    const result = await deletePhoto(id)
+
+    toast[result.error ? 'error' : 'success'](result.message)
+
+    if (!result.error) {
+      navigate('/')
+    }
+  }
 
   return (
     <div className="flex flex-col">
@@ -54,7 +85,9 @@ export function Photo() {
           {isLoadingPhoto ? (
             <Skeleton className="h-10 w-24" />
           ) : (
-            <Button variant="destructive">Excluir</Button>
+            <Button variant="destructive" onClick={handleRemovePhoto}>
+              Excluir
+            </Button>
           )}
         </div>
 
@@ -64,7 +97,7 @@ export function Photo() {
           <AlbumsListSelectable
             albums={albums}
             checkedAlbums={loadedPhoto.albums || []}
-            handleChangeCheckedlist={console.log}
+            handleChangeCheckedlist={handleChangePhotoAlbumsList}
             isLoading={isLoadingAlbums}
             ViewComponent={AlbumsListSelectableVariants.ListVariant.View}
             SkeletonComponent={AlbumsListSelectableVariants.ListVariant.Skeleton}

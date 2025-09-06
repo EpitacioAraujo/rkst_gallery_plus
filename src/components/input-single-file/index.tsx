@@ -2,22 +2,35 @@ import { InputSingleFileView } from './file-upload.view'
 import { FilePreviewView } from './file-preview.view'
 import Text from '../text'
 import type { CoreProps, InputSingleFileProps } from './types'
+import { useMemo } from 'react'
 import { Icons } from '../icons'
+import ButtonIcon from '../button-icon'
 
 const Core = (props: CoreProps) => {
-  const { value, previewComponentMap, ...inputProps } = props
+  const { value, handleRemoveFile, previewComponentMap, ...inputProps } = props
 
-  console.log(value)
+  const fileType = useMemo(() => {
+    if (!value || value.length === 0) return false
 
-  if (value) {
-    const fileType = value[0].name.split('.').pop()?.toLowerCase() || ''
+    return value[0].name.split('.').pop()?.toLowerCase() || ''
+  }, [value])
 
+  if (value && value?.length > 0 && fileType) {
     return (
-      <FilePreviewView
-        file={value[0]}
-        fileType={fileType}
-        previewComponentMap={previewComponentMap}
-      />
+      <div className="relative">
+        <FilePreviewView
+          file={value[0]}
+          fileType={fileType}
+          previewComponentMap={previewComponentMap}
+        />
+
+        <ButtonIcon
+          type="button"
+          icon={Icons.X}
+          className="absolute top-2 right-2"
+          onClick={handleRemoveFile}
+        />
+      </div>
     )
   }
 
@@ -25,12 +38,11 @@ const Core = (props: CoreProps) => {
 }
 
 function Component(props: InputSingleFileProps) {
-  const { error, hiddenFileActions, handleRemoveFile, ...rest } = props
+  const { error, ...rest } = props
 
-  const value = rest.value
   return (
     <div className="flex flex-col gap-2">
-      <Core value={value} {...rest} />
+      <Core {...rest} />
 
       {error && (
         <Text color="red" variant="label-small">
@@ -38,7 +50,7 @@ function Component(props: InputSingleFileProps) {
         </Text>
       )}
 
-      {!hiddenFileActions && value && (
+      {/* {!hiddenFileActions && value && (
         <div
           className={`
           flex items-center gap-2 p-2
@@ -48,7 +60,7 @@ function Component(props: InputSingleFileProps) {
           <Icons.Image className="w-10 h-10 fill-placeholder" />
 
           <div className="flex flex-col">
-            <Text variant="label-medium">{value[0].name}</Text>
+            <Text variant="label-medium">{value?.[0]?.name}</Text>
 
             <button
               type="button"
@@ -61,7 +73,7 @@ function Component(props: InputSingleFileProps) {
             </button>
           </div>
         </div>
-      )}
+      )} */}
     </div>
   )
 }

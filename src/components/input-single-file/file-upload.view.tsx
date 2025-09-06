@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { tv, type VariantProps } from 'tailwind-variants'
 import { Icons } from '../icons'
 import Text from '../text'
 import type { FileFieldProps } from './types'
+import { toast } from 'sonner'
 
 export const inputSingleFileVariants = tv({
   base: `
@@ -26,8 +27,6 @@ interface Props extends FileFieldProps, VariantProps<typeof inputSingleFileVaria
 export const InputSingleFileView = (props: Props) => {
   const { size, allowedExtensions, maxFileSizeInMB, onChange, value, ...inputProps } = props
 
-  const [error, setError] = useState<string>()
-
   const handleInputFile = useCallback(
     (ev: React.ChangeEvent<HTMLInputElement>) => {
       if (!onChange) return
@@ -35,24 +34,24 @@ export const InputSingleFileView = (props: Props) => {
       const file = ev.target.files?.[0]
 
       if (!file) {
-        setError('Nenhum arquivo encontrado')
+        toast.error('Nenhum arquivo encontrado')
         return
       }
 
       const fileExtension = file.name.split('.').pop()?.toLowerCase()
 
       if (!fileExtension) {
-        setError('Arquivo não possui extensão')
+        toast.error('Arquivo não possui extensão')
         return
       }
 
       if (!allowedExtensions.includes(fileExtension)) {
-        setError(`Tipo de arquivo não permitido (${allowedExtensions.join(', ')})`)
+        toast.error(`Tipo de arquivo não permitido (${allowedExtensions.join(', ')})`)
         return
       }
 
       if (file.size > maxFileSizeInMB * 1024 * 1024) {
-        setError(`Tamanho do arquivo excede o limite de ${maxFileSizeInMB}MB`)
+        toast.error(`Tamanho do arquivo excede o limite de ${maxFileSizeInMB}MB`)
         return
       }
 
@@ -71,7 +70,7 @@ export const InputSingleFileView = (props: Props) => {
             absolute top-0 right-0 w-full h-full
             opacity-0 cursor-pointer
           `}
-          value={value as undefined}
+          defaultValue={value as undefined}
           {...inputProps}
           onChange={handleInputFile}
         />
@@ -86,12 +85,6 @@ export const InputSingleFileView = (props: Props) => {
           </Text>
         </div>
       </div>
-
-      {error && (
-        <Text color="red" variant="label-small">
-          {error}
-        </Text>
-      )}
     </div>
   )
 }

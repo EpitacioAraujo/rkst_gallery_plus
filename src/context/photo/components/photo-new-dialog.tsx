@@ -8,6 +8,7 @@ import {
   DialogBottom,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogOverlay,
   DialogTitle,
@@ -101,6 +102,7 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
           <DialogTitle>
             <Text variant="heading-medium">Nova foto</Text>
           </DialogTitle>
+          <DialogDescription />
         </DialogHeader>
 
         <DialogBody className="h-fit">
@@ -126,8 +128,8 @@ export function PhotoNewDialog(props: PhotoNewDialogProps) {
                 ),
               }}
               value={watch('file') as unknown as FileList}
-              {...register('file')}
               handleRemoveFile={() => setValue('file', null)}
+              {...register('file')}
               error={errors.file?.message as string}
             />
 

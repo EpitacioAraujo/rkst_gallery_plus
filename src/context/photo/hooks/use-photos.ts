@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetcher } from '../../../helpers/api'
-import type { Photo } from '../model/photo'
 import { createSerializer, useQueryState, parseAsString } from 'nuqs'
+import { galleryApi } from '../../../gateways/gallery-api'
 
 const createSearchParams = createSerializer({
   albumId: parseAsString,
@@ -14,13 +13,7 @@ export function usePhotos() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['photos', albumId, q],
-    queryFn: async () =>
-      fetcher<Photo[]>(
-        `/photos${createSearchParams({
-          albumId,
-          q,
-        })}`,
-      ),
+    queryFn: async () => galleryApi.summaryPhoto({ q: createSearchParams({ albumId, q }) }),
   })
 
   return {
